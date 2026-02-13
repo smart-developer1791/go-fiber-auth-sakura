@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{.Title}}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap");
+      * {
+        font-family: "Noto Sans JP", sans-serif;
+      }
+
+      .sakura-bg {
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translateY(-100vh) rotate(0deg) translateX(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100vh) rotate(720deg) translateX(100px);
+          opacity: 0.3;
+        }
+      }
+      @keyframes sway {
+        0%,
+        100% {
+          transform: translateX(0) rotate(-5deg);
+        }
+        50% {
+          transform: translateX(30px) rotate(5deg);
+        }
+      }
+      @keyframes moonGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 60px rgba(255, 250, 227, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 80px rgba(255, 250, 227, 0.6);
+        }
+      }
+
+      .petal {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: linear-gradient(
+          135deg,
+          #ffb7c5 0%,
+          #ff69b4 50%,
+          #ffb6c1 100%
+        );
+        border-radius: 50% 0 50% 50%;
+        opacity: 0.8;
+        animation:
+          fall linear infinite,
+          sway ease-in-out infinite;
+        box-shadow: 0 0 10px rgba(255, 183, 197, 0.5);
+      }
+
+      .moon {
+        position: absolute;
+        top: 8%;
+        right: 5%;
+        width: 60px;
+        height: 60px;
+        background: radial-gradient(
+          circle at 30% 30%,
+          #fffae3 0%,
+          #f5e6c8 50%,
+          #e8d4a8 100%
+        );
+        border-radius: 50%;
+        animation: moonGlow 4s ease-in-out infinite;
+      }
+
+      @media (min-width: 768px) {
+        .moon {
+          width: 100px;
+          height: 100px;
+          right: 12%;
+        }
+      }
+
+      .glass-card {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 183, 197, 0.1) 0%,
+          rgba(255, 255, 255, 0.05) 100%
+        );
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 183, 197, 0.2);
+      }
+    </style>
+  </head>
+  <body class="sakura-bg min-h-screen overflow-x-hidden relative">
+    <div class="moon"></div>
+    <div
+      id="petals"
+      class="fixed inset-0 pointer-events-none overflow-hidden"
+    ></div>
+
+    <!-- Header -->
+    <header class="relative z-10 glass-card border-b border-pink-200/20">
+      <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4">
+        <div class="flex items-center justify-between">
+          <!-- Logo -->
+          <div class="flex items-center gap-2 md:gap-3">
+            <span class="text-2xl md:text-3xl">🌸</span>
+            <div class="hidden sm:block">
+              <h1
+                class="text-white text-lg md:text-xl font-light tracking-wide"
+              >
+                Sakura Dreams
+              </h1>
+              <p class="text-pink-200/60 text-xs">桜の夢</p>
+            </div>
+          </div>
+
+          <!-- User Info + Logout -->
+          <div class="flex items-center gap-3 md:gap-6">
+            <div class="text-right hidden sm:block">
+              <p class="text-white text-sm">{{.UserName}}</p>
+              <p
+                class="text-pink-200/60 text-xs truncate max-w-[150px] md:max-w-none"
+              >
+                {{.Email}}
+              </p>
+            </div>
+
+            <!-- Mobile: show only name -->
+            <div class="text-right sm:hidden">
+              <p class="text-white text-sm truncate max-w-[100px]">
+                {{.UserName}}
+              </p>
+            </div>
+
+            <form action="/logout" method="POST">
+              <button
+                type="submit"
+                class="px-3 md:px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-pink-200 text-xs md:text-sm transition-all border border-pink-200/30 hover:border-pink-200/50 whitespace-nowrap"
+              >
+                Logout
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main
+      class="relative z-10 flex items-center justify-center px-4"
+      style="min-height: calc(100vh - 70px)"
+    >
+      <div class="text-center py-10">
+        <div class="text-6xl md:text-8xl mb-4 md:mb-6 opacity-50">🏯</div>
+        <h2
+          class="text-white/40 text-xl md:text-2xl font-light tracking-widest mb-2"
+        >
+          WELCOME TO THE GARDEN
+        </h2>
+        <p class="text-pink-200/40 text-xs md:text-sm">
+          Your peaceful sanctuary awaits
+        </p>
+
+        <!-- Mobile user info -->
+        <div class="mt-8 sm:hidden glass-card rounded-xl p-4 inline-block">
+          <p class="text-pink-200/60 text-xs">Logged in as</p>
+          <p class="text-white text-sm mt-1">{{.Email}}</p>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      function createPetals() {
+        const container = document.getElementById("petals");
+        const isMobile = window.innerWidth < 768;
+        const petalCount = isMobile ? 15 : 25;
+
+        for (let i = 0; i < petalCount; i++) {
+          const petal = document.createElement("div");
+          petal.className = "petal";
+          petal.style.left = Math.random() * 100 + "%";
+          petal.style.animationDuration =
+            10 + Math.random() * 10 + "s, " + (3 + Math.random() * 4) + "s";
+          petal.style.animationDelay =
+            Math.random() * 15 + "s, " + Math.random() * 5 + "s";
+          petal.style.transform = `scale(${0.4 + Math.random() * 0.6})`;
+          container.appendChild(petal);
+        }
+      }
+      createPetals();
+    </script>
+  </body>
+</html>

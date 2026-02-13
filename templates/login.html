@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{.Title}}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap");
+
+      * {
+        font-family: "Noto Sans JP", sans-serif;
+      }
+      [x-cloak] {
+        display: none !important;
+      }
+
+      .sakura-bg {
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(180deg);
+        }
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translateY(-100vh) rotate(0deg) translateX(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100vh) rotate(720deg) translateX(100px);
+          opacity: 0.3;
+        }
+      }
+
+      @keyframes sway {
+        0%,
+        100% {
+          transform: translateX(0) rotate(-5deg);
+        }
+        50% {
+          transform: translateX(30px) rotate(5deg);
+        }
+      }
+
+      @keyframes moonGlow {
+        0%,
+        100% {
+          box-shadow:
+            0 0 60px rgba(255, 250, 227, 0.4),
+            0 0 120px rgba(255, 250, 227, 0.2);
+        }
+        50% {
+          box-shadow:
+            0 0 80px rgba(255, 250, 227, 0.6),
+            0 0 160px rgba(255, 250, 227, 0.3);
+        }
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: -200% center;
+        }
+        100% {
+          background-position: 200% center;
+        }
+      }
+
+      @keyframes pulse3d {
+        0%,
+        100% {
+          transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) scale(1);
+        }
+        50% {
+          transform: perspective(1000px) rotateX(-2deg) rotateY(2deg)
+            scale(1.02);
+        }
+      }
+
+      .petal {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: linear-gradient(
+          135deg,
+          #ffb7c5 0%,
+          #ff69b4 50%,
+          #ffb6c1 100%
+        );
+        border-radius: 50% 0 50% 50%;
+        opacity: 0.8;
+        animation:
+          fall linear infinite,
+          sway ease-in-out infinite;
+        filter: blur(0.5px);
+        box-shadow: 0 0 10px rgba(255, 183, 197, 0.5);
+      }
+
+      .moon {
+        position: absolute;
+        top: 8%;
+        right: 12%;
+        width: 80px;
+        height: 80px;
+        background: radial-gradient(
+          circle at 30% 30%,
+          #fffae3 0%,
+          #f5e6c8 50%,
+          #e8d4a8 100%
+        );
+        border-radius: 50%;
+        animation: moonGlow 4s ease-in-out infinite;
+      }
+
+      @media (min-width: 768px) {
+        .moon {
+          width: 100px;
+          height: 100px;
+        }
+      }
+
+      .moon::before {
+        content: "";
+        position: absolute;
+        top: 15%;
+        left: 20%;
+        width: 15px;
+        height: 15px;
+        background: rgba(200, 180, 150, 0.3);
+        border-radius: 50%;
+      }
+
+      .moon::after {
+        content: "";
+        position: absolute;
+        top: 40%;
+        right: 25%;
+        width: 20px;
+        height: 20px;
+        background: rgba(200, 180, 150, 0.2);
+        border-radius: 50%;
+      }
+
+      .branch {
+        position: absolute;
+        bottom: 0;
+        width: 150px;
+        height: 250px;
+        pointer-events: none;
+      }
+
+      @media (min-width: 768px) {
+        .branch {
+          width: 200px;
+          height: 300px;
+        }
+      }
+
+      .branch-left {
+        left: -50px;
+        transform: rotate(15deg);
+      }
+
+      .branch-right {
+        right: -50px;
+        transform: rotate(-15deg) scaleX(-1);
+        display: none;
+      }
+
+      @media (min-width: 768px) {
+        .branch-right {
+          display: block;
+        }
+      }
+
+      .branch-stem {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 8px;
+        height: 100%;
+        background: linear-gradient(
+          to top,
+          #4a3728 0%,
+          #6b4423 50%,
+          #8b5a2b 100%
+        );
+        border-radius: 4px;
+        transform-origin: bottom center;
+      }
+
+      .blossom-cluster {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        background: radial-gradient(
+          circle,
+          #ffb7c5 0%,
+          #ff69b4 40%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        filter: blur(8px);
+        opacity: 0.7;
+      }
+
+      @media (min-width: 768px) {
+        .blossom-cluster {
+          width: 60px;
+          height: 60px;
+        }
+      }
+
+      .card-3d {
+        transform-style: preserve-3d;
+        animation: pulse3d 6s ease-in-out infinite;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 183, 197, 0.15) 0%,
+          rgba(255, 255, 255, 0.1) 50%,
+          rgba(255, 182, 193, 0.15) 100%
+        );
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 183, 197, 0.3);
+        box-shadow:
+          0 25px 50px rgba(0, 0, 0, 0.3),
+          0 0 40px rgba(255, 183, 197, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .card-3d::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.1) 50%,
+          transparent 100%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 3s linear infinite;
+        border-radius: inherit;
+        pointer-events: none;
+      }
+
+      .input-zen {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 183, 197, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .input-zen:focus {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 183, 197, 0.6);
+        box-shadow:
+          0 0 20px rgba(255, 183, 197, 0.3),
+          0 0 40px rgba(255, 183, 197, 0.1);
+      }
+
+      .input-zen.valid {
+        border-color: rgba(134, 239, 172, 0.6);
+        box-shadow: 0 0 15px rgba(134, 239, 172, 0.3);
+      }
+
+      .input-zen.invalid {
+        border-color: rgba(252, 165, 165, 0.6);
+        box-shadow: 0 0 15px rgba(252, 165, 165, 0.3);
+      }
+
+      .btn-sakura {
+        background: linear-gradient(
+          135deg,
+          #ff69b4 0%,
+          #ff1493 50%,
+          #ff69b4 100%
+        );
+        background-size: 200% 200%;
+        transition: all 0.4s ease;
+        box-shadow:
+          0 4px 15px rgba(255, 105, 180, 0.4),
+          0 0 30px rgba(255, 105, 180, 0.2);
+      }
+
+      .btn-sakura:hover {
+        background-position: 100% 0;
+        transform: translateY(-2px);
+        box-shadow:
+          0 8px 25px rgba(255, 105, 180, 0.5),
+          0 0 50px rgba(255, 105, 180, 0.3);
+      }
+
+      .btn-sakura:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .lantern {
+        position: absolute;
+        width: 25px;
+        height: 35px;
+        background: linear-gradient(to bottom, #ff6b6b 0%, #ee5a24 100%);
+        border-radius: 50% 50% 5px 5px;
+        box-shadow: 0 0 20px rgba(255, 107, 107, 0.6);
+        animation: float 4s ease-in-out infinite;
+      }
+
+      @media (min-width: 768px) {
+        .lantern {
+          width: 30px;
+          height: 40px;
+        }
+      }
+
+      .lantern::before {
+        content: "";
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 14px;
+        height: 6px;
+        background: #8b4513;
+        border-radius: 2px;
+      }
+
+      .lantern::after {
+        content: "";
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: 7px;
+        background: #654321;
+      }
+
+      .water-ripple {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 100px;
+        background: linear-gradient(
+          to top,
+          rgba(30, 58, 95, 0.8) 0%,
+          rgba(30, 58, 95, 0.4) 50%,
+          transparent 100%
+        );
+        overflow: hidden;
+      }
+
+      @media (min-width: 768px) {
+        .water-ripple {
+          height: 150px;
+        }
+      }
+
+      .ripple {
+        position: absolute;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        animation: rippleExpand 4s ease-out infinite;
+      }
+
+      @keyframes rippleExpand {
+        0% {
+          width: 0;
+          height: 0;
+          opacity: 0.6;
+        }
+        100% {
+          width: 200px;
+          height: 100px;
+          opacity: 0;
+        }
+      }
+
+      .koi {
+        position: absolute;
+        width: 30px;
+        height: 12px;
+        background: linear-gradient(
+          90deg,
+          #ff6b35 0%,
+          #f7931e 50%,
+          #ff6b35 100%
+        );
+        border-radius: 50% 20% 20% 50%;
+        animation: swim 15s ease-in-out infinite;
+      }
+
+      @media (min-width: 768px) {
+        .koi {
+          width: 40px;
+          height: 15px;
+        }
+      }
+
+      .koi::after {
+        content: "";
+        position: absolute;
+        right: -8px;
+        top: 2px;
+        width: 12px;
+        height: 8px;
+        background: inherit;
+        border-radius: 0 50% 50% 0;
+        transform: rotate(-20deg);
+      }
+
+      @keyframes swim {
+        0% {
+          transform: translateX(-100px) translateY(0);
+        }
+        25% {
+          transform: translateX(30vw) translateY(-10px);
+        }
+        50% {
+          transform: translateX(60vw) translateY(5px);
+        }
+        75% {
+          transform: translateX(30vw) translateY(-5px);
+        }
+        100% {
+          transform: translateX(-100px) translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="sakura-bg min-h-screen flex items-center justify-center p-4 overflow-hidden relative"
+  >
+    <!-- Moon -->
+    <div class="moon"></div>
+
+    <!-- Sakura Petals -->
+    <div
+      id="petals"
+      class="fixed inset-0 pointer-events-none overflow-hidden"
+    ></div>
+
+    <!-- Branches -->
+    <div class="branch branch-left">
+      <div class="branch-stem"></div>
+      <div class="blossom-cluster" style="top: 10%; left: 30%"></div>
+      <div class="blossom-cluster" style="top: 25%; left: 60%"></div>
+      <div class="blossom-cluster" style="top: 5%; left: 70%"></div>
+    </div>
+    <div class="branch branch-right">
+      <div class="branch-stem"></div>
+      <div class="blossom-cluster" style="top: 15%; left: 20%"></div>
+      <div class="blossom-cluster" style="top: 30%; left: 50%"></div>
+    </div>
+
+    <!-- Lanterns -->
+    <div
+      class="lantern hidden md:block"
+      style="top: 15%; left: 10%; animation-delay: 0s"
+    ></div>
+    <div class="lantern" style="top: 20%; right: 8%; animation-delay: 1s"></div>
+    <div
+      class="lantern hidden lg:block"
+      style="top: 25%; left: 25%; animation-delay: 2s"
+    ></div>
+
+    <!-- Water with Koi -->
+    <div class="water-ripple">
+      <div
+        class="ripple"
+        style="bottom: 30px; left: 20%; animation-delay: 0s"
+      ></div>
+      <div
+        class="ripple hidden md:block"
+        style="bottom: 50px; left: 60%; animation-delay: 2s"
+      ></div>
+      <div
+        class="ripple"
+        style="bottom: 20px; left: 40%; animation-delay: 4s"
+      ></div>
+      <div class="koi" style="bottom: 40px"></div>
+      <div
+        class="koi hidden md:block"
+        style="bottom: 70px; animation-delay: -5s; opacity: 0.6"
+      ></div>
+    </div>
+
+    <!-- Login Card -->
+    <div x-data="loginForm()" class="relative z-10 w-full max-w-md">
+      <div
+        class="card-3d rounded-2xl md:rounded-3xl p-6 md:p-8 relative overflow-hidden"
+      >
+        <!-- Header -->
+        <div class="text-center mb-6 md:mb-8">
+          <div class="text-4xl md:text-5xl mb-3">🌸</div>
+          <h1 class="text-2xl md:text-3xl font-light text-white tracking-wide">
+            桜の夢
+          </h1>
+          <p class="text-pink-200/70 mt-2 text-xs md:text-sm">Sakura Dreams</p>
+        </div>
+
+        <!-- Form -->
+        <form @submit.prevent="submit" class="space-y-4 md:space-y-5">
+          <!-- Email Field -->
+          <div>
+            <label class="block text-pink-200/80 text-sm mb-2 tracking-wide"
+              >Email Address</label
+            >
+            <div class="relative">
+              <input
+                type="email"
+                x-model="email"
+                @input="debouncedValidateEmail"
+                @blur="validateEmail"
+                :class="{'valid': emailValid === true, 'invalid': emailValid === false}"
+                class="input-zen w-full px-4 py-3 md:py-3.5 rounded-xl text-white placeholder-white/40 focus:outline-none text-sm md:text-base"
+                placeholder="you@example.com"
+              />
+              <div class="absolute right-3 top-1/2 -translate-y-1/2">
+                <template x-if="emailChecking">
+                  <svg
+                    class="w-5 h-5 text-pink-300 animate-spin"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    ></circle>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                </template>
+                <template x-if="emailValid === true && !emailChecking">
+                  <svg
+                    class="w-5 h-5 text-green-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    ></path>
+                  </svg>
+                </template>
+                <template x-if="emailValid === false && !emailChecking">
+                  <svg
+                    class="w-5 h-5 text-red-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12"
+                    ></path>
+                  </svg>
+                </template>
+              </div>
+            </div>
+            <p
+              x-show="emailMessage"
+              x-text="emailMessage"
+              :class="emailValid ? 'text-green-400' : 'text-red-400'"
+              class="text-xs mt-1.5 ml-1"
+              x-cloak
+            ></p>
+          </div>
+
+          <!-- Password Field -->
+          <div>
+            <label class="block text-pink-200/80 text-sm mb-2 tracking-wide"
+              >Password</label
+            >
+            <div class="relative">
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                x-model="password"
+                @input="validatePassword"
+                :class="{'valid': passwordValid === true, 'invalid': passwordValid === false}"
+                class="input-zen w-full px-4 py-3 md:py-3.5 rounded-xl text-white placeholder-white/40 focus:outline-none pr-12 text-sm md:text-base"
+                placeholder="Enter your password"
+              />
+              <button
+                type="button"
+                @click="showPassword = !showPassword"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-pink-200/60 hover:text-pink-200 transition-colors"
+              >
+                <svg
+                  x-show="!showPassword"
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  ></path>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  ></path>
+                </svg>
+                <svg
+                  x-show="showPassword"
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  x-cloak
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+            <p
+              x-show="passwordMessage"
+              x-text="passwordMessage"
+              :class="passwordValid ? 'text-green-400' : 'text-red-400'"
+              class="text-xs mt-1.5 ml-1"
+              x-cloak
+            ></p>
+          </div>
+
+          <!-- General Error -->
+          <div
+            x-show="generalError"
+            x-cloak
+            class="bg-red-500/20 border border-red-500/40 rounded-xl p-3 text-red-300 text-xs md:text-sm text-center"
+          >
+            <span x-text="generalError"></span>
+          </div>
+
+          <!-- Success Message -->
+          <div
+            x-show="successMessage"
+            x-cloak
+            class="bg-green-500/20 border border-green-500/40 rounded-xl p-3 text-green-300 text-xs md:text-sm text-center"
+          >
+            <span x-text="successMessage"></span>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            :disabled="loading || !isFormValid"
+            class="btn-sakura w-full py-3 md:py-3.5 rounded-xl text-white font-medium tracking-wide relative overflow-hidden text-sm md:text-base"
+          >
+            <span x-show="!loading">Enter the Garden</span>
+            <span
+              x-show="loading"
+              class="flex items-center justify-center"
+              x-cloak
+            >
+              <svg
+                class="animate-spin h-5 w-5 mr-2"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              Opening...
+            </span>
+          </button>
+        </form>
+
+        <!-- Register Link -->
+        <p class="text-center mt-5 md:mt-6 text-pink-200/60 text-xs md:text-sm">
+          New to the garden?
+          <a
+            href="/register"
+            class="text-pink-300 hover:text-pink-200 transition-colors underline underline-offset-4"
+          >
+            Create Account
+          </a>
+        </p>
+
+        <!-- Demo Credentials -->
+        <div class="mt-5 md:mt-6 pt-4 md:pt-5 border-t border-white/10">
+          <p class="text-center text-pink-200/40 text-xs mb-2">Demo Account</p>
+          <div
+            class="flex flex-col sm:flex-row justify-center gap-1 sm:gap-4 text-xs text-pink-200/60 text-center"
+          >
+            <span>📧 demo@sakura.app</span>
+            <span>🔑 demo1234</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Generate falling petals
+      function createPetals() {
+        const container = document.getElementById("petals");
+        const isMobile = window.innerWidth < 768;
+        const petalCount = isMobile ? 20 : 35;
+
+        for (let i = 0; i < petalCount; i++) {
+          const petal = document.createElement("div");
+          petal.className = "petal";
+          petal.style.left = Math.random() * 100 + "%";
+          petal.style.animationDuration =
+            8 + Math.random() * 8 + "s, " + (3 + Math.random() * 4) + "s";
+          petal.style.animationDelay =
+            Math.random() * 10 + "s, " + Math.random() * 5 + "s";
+          petal.style.transform = `scale(${0.5 + Math.random() * 0.8})`;
+          container.appendChild(petal);
+        }
+      }
+      createPetals();
+
+      function loginForm() {
+        return {
+          email: "",
+          password: "",
+          showPassword: false,
+          loading: false,
+          emailValid: null,
+          passwordValid: null,
+          emailMessage: "",
+          passwordMessage: "",
+          emailChecking: false,
+          generalError: "",
+          successMessage: "",
+          validateTimeout: null,
+
+          get isFormValid() {
+            return this.emailValid === true && this.password.length >= 1;
+          },
+
+          debouncedValidateEmail() {
+            this.generalError = "";
+            clearTimeout(this.validateTimeout);
+
+            const email = this.email.trim().toLowerCase();
+            if (email.length === 0) {
+              this.emailValid = null;
+              this.emailMessage = "";
+              return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.MatchString) {
+              if (!emailRegex.test(email)) {
+                this.emailValid = false;
+                this.emailMessage = "Invalid email format";
+                return;
+              }
+            }
+
+            this.validateTimeout = setTimeout(() => this.validateEmail(), 600);
+          },
+
+          async validateEmail() {
+            const email = this.email.trim().toLowerCase();
+            if (email.length === 0) {
+              this.emailValid = null;
+              this.emailMessage = "";
+              return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+              this.emailValid = false;
+              this.emailMessage = "Invalid email format";
+              return;
+            }
+
+            this.emailChecking = true;
+            try {
+              const res = await fetch("/api/validate/email-exists", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email }),
+              });
+              const data = await res.json();
+              this.emailValid = data.valid;
+              this.emailMessage = data.message;
+            } catch (e) {
+              this.emailValid = false;
+              this.emailMessage = "Validation failed";
+            }
+            this.emailChecking = false;
+          },
+
+          validatePassword() {
+            this.generalError = "";
+            if (this.password.length === 0) {
+              this.passwordValid = null;
+              this.passwordMessage = "";
+            } else if (this.password.length < 4) {
+              this.passwordValid = false;
+              this.passwordMessage = "Password too short";
+            } else {
+              this.passwordValid = true;
+              this.passwordMessage = "";
+            }
+          },
+
+          async submit() {
+            this.generalError = "";
+            this.successMessage = "";
+
+            if (!this.isFormValid) return;
+
+            this.loading = true;
+
+            try {
+              const res = await fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  email: this.email.trim(),
+                  password: this.password,
+                }),
+              });
+
+              const data = await res.json();
+
+              if (data.success) {
+                this.successMessage = data.message;
+                setTimeout(() => {
+                  window.location.href = data.redirect;
+                }, 800);
+              } else {
+                if (data.field === "email") {
+                  this.emailValid = false;
+                  this.emailMessage = data.message;
+                } else if (data.field === "password") {
+                  this.passwordValid = false;
+                  this.passwordMessage = data.message;
+                } else {
+                  this.generalError = data.message;
+                }
+              }
+            } catch (e) {
+              this.generalError = "Connection failed. Please try again.";
+            }
+
+            this.loading = false;
+          },
+        };
+      }
+    </script>
+  </body>
+</html>

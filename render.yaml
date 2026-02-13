@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: go-fiber-auth-sakura
+    env: go
+    plan: free
+    buildCommand: |
+      if [ ! -f go.mod ]; then
+        go mod init auth-sakura
+      fi
+      go mod tidy
+      go build -o auth-sakura .
+    startCommand: ./auth-sakura
